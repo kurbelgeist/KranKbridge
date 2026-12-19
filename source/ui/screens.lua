@@ -221,6 +221,8 @@ local function dailyPanel(G)
 	Art.miniMap(p, 296 - p.w * cs // 2, 138 - p.h * cs // 2, cs, done)
 end
 
+Ui.FEAT_W = 136
+
 local function featsPanel(G)
 	local got = 0
 	for _, f in ipairs(Const.FEATS) do if G.save.feats[f.id] then got = got + 1 end end
@@ -248,16 +250,25 @@ local function featsPanel(G)
 		end
 	end
 	local f = Const.FEATS[G.featCursor]
-	Art.text(f.name, 260, 96, Art.fonts.bold)
-	Art.text(f.how, 260, 116, Art.fonts.small)
-	if G.save.feats[f.id] then Art.text("earned", 260, 140, Art.fonts.small)
+	-- the name gets two lines when it does not fit the 136 px beside the grid
+	local nf = Art.fonts.bold
+	local name1, name2 = f.name, nil
+	if nf:getTextWidth(f.name) > Ui.FEAT_W then
+		local sp = f.name:find(" ")
+		name1, name2 = f.name:sub(1, sp - 1), f.name:sub(sp + 1)
+	end
+	Art.text(name1, 260, 96, nf)
+	local dy = 0
+	if name2 then Art.text(name2, 260, 112, nf); dy = 16 end
+	Art.text(f.how, 260, 116 + dy, Art.fonts.small)
+	if G.save.feats[f.id] then Art.text("earned", 260, 140 + dy, Art.fonts.small)
 	else
 		local cur, goal = Game.featProgress(G, f.id)
 		if cur then
-			Art.text(cur .. " / " .. goal, 260, 140, Art.fonts.small)
+			Art.text(cur .. " / " .. goal, 260, 140 + dy, Art.fonts.small)
 			gfx.setColor(W)
-			gfx.drawRect(260, 158, 120, 8)
-			gfx.fillRect(262, 160, math.floor(116 * cur / goal), 4)
+			gfx.drawRect(260, 158 + dy, 120, 8)
+			gfx.fillRect(262, 160 + dy, math.floor(116 * cur / goal), 4)
 		end
 	end
 end
