@@ -367,7 +367,7 @@ local function tickPlay(G, inp, dt, evs)
 		end
 	end
 	local was = P.settle or 9
-	if math.abs(P.acc) < 1 and math.abs(inp.crank or 0) < 1 then P.settle = was + dt end
+	if math.abs(inp.crank or 0) < 1 then P.settle = was + dt end   -- (a hand rarely stops on a detent)
 	if was < Game.SETTLE and (P.settle or 9) >= Game.SETTLE then settleNow(G, evs) end
 
 	if inp.leave then
