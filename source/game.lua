@@ -97,7 +97,7 @@ end
 -- every unfinished map keeps its own slot in the save (save.wip), so a quit,
 -- a sleep or a peek at another lot never costs a long Storm Isles map. At
 -- most Game.WIP_MAX slots; the oldest goes first.
-Game.WIP_MAX = 12
+Game.WIP_MAX = 24
 
 local function wipKey(d, i, day)
 	if d == "daily" then return "daily:" .. tostring(day) end
@@ -285,7 +285,7 @@ local function finish(G, evs)
 	P.secs = secs
 	if P.d == "daily" then
 		local D, day = s.daily, P.day or G.day
-		if D.last < day then
+		if D.last < day or D.last > day + 1 then
 			D.streak = (D.last == day - 1) and D.streak + 1 or 1
 			D.last = day
 		end
@@ -303,7 +303,7 @@ local function finish(G, evs)
 			award(G, evs, "first_storm")
 			if P.hints == 0 then award(G, evs, "no_hint_storm") end
 		end
-		if P.d == 3 and secs <= 120 then award(G, evs, "fast_lagoon") end
+		if P.d == 3 and secs <= 120 and P.hints == 0 then award(G, evs, "fast_lagoon") end
 		local three = 0
 		for _, r in pairs(s.solved) do if r.s >= 3 then three = three + 1 end end
 		if three >= 10 then award(G, evs, "flags_10") end
@@ -396,7 +396,7 @@ local function tickPlay(G, inp, dt, evs)
 		end
 		return
 	end
-	if not P.coach then P.time = P.time + dt end
+	if not P.coach or (P.changes or 0) > 0 then P.time = P.time + dt end
 	if P.coach then
 		P.coachT = P.coachT + dt
 		P.coachChanges0 = P.coachChanges0 or (P.changes or 0)
@@ -467,7 +467,9 @@ local function tickPlay(G, inp, dt, evs)
 	-- the crank winds planks across the span, one per detent; back takes one up
 	local step = Const.PRESETS[G.preset]
 	-- a reversal is immediate: turning back drops the leftover of the last detent
-	if (inp.crank or 0) * P.acc < 0 then P.acc = 0 end
+	if (inp.crank or 0) * P.acc < 0 and math.abs(inp.crank) >= 1 then P.acc = 0 end
+	P.rest = math.abs(inp.crank or 0) < 0.1 and (P.rest or 0) + dt or 0
+	if P.rest > 0.6 and math.abs(P.acc) < Const.PRESETS[G.preset] * 0.25 then P.acc = 0 end
 	P.acc = P.acc + (inp.crank or 0)
 	-- a refused direction does not bank turn: you feel the stop at once
 	if P.acc > 0 and not Board.canRaise(B, e) and P.acc >= step * 0.25 then
