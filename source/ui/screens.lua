@@ -49,17 +49,18 @@ function Ui.drawToasts(dt, top, hold, panel)
 	if not t or hold then return end
 	t.t = t.t + dt
 	if panel then
-		-- the ceremony owns the chart: the feat lands in the panel, over "A next"
+		-- the ceremony owns the chart: the feat lands in the panel, over "A next",
+		-- below the pennant row (which ends at y 170)
 		local x = Const.PANEL_X + 3
 		local f = Art.fonts.small
-		plate(x, 150, 88, 54)
-		Art.flag(x + 8, 170, true, 14)
+		plate(x, 176, 88, 54)
+		Art.flag(x + 8, 196, true, 14)
 		local words, lines = {}, { "" }
 		for w in t.text:gmatch("%S+") do
 			local try = lines[#lines] == "" and w or (lines[#lines] .. " " .. w)
 			if f:getTextWidth(try) > 80 and lines[#lines] ~= "" then lines[#lines + 1] = w else lines[#lines] = try end
 		end
-		for k, line in ipairs(lines) do Art.text(line, x + 44, 172 + (k - 1) * 14, f, "center") end
+		for k, line in ipairs(lines) do Art.text(line, x + 44, 198 + (k - 1) * 14, f, "center") end
 		if t.t > 2.7 then table.remove(toasts, 1) end
 		return
 	end
